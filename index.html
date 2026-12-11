@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spelling">
+<meta name="theme-color" content="#f6b40e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>PSIA spelling practice, grades 2–3</title>
+<meta name="claude:search" content="A spelling test practice tool built on the 600-word PSIA Grades 2-3 spelling list for 2026-2027. Each set is a 20-word mini test drawn at random from the whole list: hear each word read aloud in a recorded voice or used in a sentence, type the spelling, then see a score page with corrections and a next set button. Honey-yellow honeycomb look, like a classroom spelling bee.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, kid-friendly but tidy
+   IDEA: a 20-word spelling quiz, called out like a spelling bee, graded like a test paper
+   PICTURE: a big honeycomb "speaker" button with the answer slot beneath; a graded score sheet at the end
+   COLOUR and TYPE: honey #f6b40e field, deep brown ink, leaf green right / brick red wrong; Baloo 2 + Nunito
+   LAYOUT: test card first, settings and past sets below */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#1d160c);--card:light-dark(#ffffff,#2a2013);--ink:light-dark(#2b1d0e,#f7ecd6);--mute:light-dark(#7a6346,#bba886);--honey:#f6b40e;--honeyd:light-dark(#c98a00,#f6b40e);--ok:light-dark(#2f7d32,#7fd483);--bad:light-dark(#b3261e,#ff8a80);--line:light-dark(#efdcb0,#4a3920)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 16px;cursor:pointer;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--honeyd);outline-offset:2px}
+button.pri{background:var(--honey);border-color:var(--honey);color:#2b1d0e}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--honey);color:#2b1d0e;background-image:radial-gradient(circle at 90% 10%,#ffd34d 0 20%,transparent 21%)}
+.top h1{font-size:clamp(30px,6vw,46px);text-wrap:balance}
+.top p{margin:6px 0 0;max-width:62ch}
+.card{background:var(--card);border-radius:24px;padding:clamp(18px,4vw,36px);box-shadow:0 12px 0 -4px var(--honeyd),0 18px 40px rgba(60,40,0,.15);margin-top:-8px}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center}
+.hex{width:clamp(120px,22vw,180px);aspect-ratio:1/1.1;border:0;padding:0;background:var(--honey);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;color:#2b1d0e;transition:transform .15s}
+.hex:hover{transform:scale(1.04)}.hex:active{transform:scale(.96)}
+.hex svg{width:46%;height:auto}
+.hex.talk{animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-weight:700;font-size:15px}
+.hint{font-weight:400}
+.hint b{color:var(--ink)}
+.ans{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+.ans input{flex:1 1 220px;font-size:clamp(22px,4vw,30px);font-family:"Baloo 2",sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg);min-height:56px}
+.ans input.ok{border-color:var(--ok)}.ans input.bad{border-color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.fb{min-height:56px;margin-top:12px;font-size:18px}
+.fb .big{font-size:clamp(26px,4vw,34px)}
+.letters{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.letters span{display:inline-grid;place-items:center;min-width:34px;height:40px;border-radius:8px;background:var(--bg);border:2px solid var(--line);font:800 20px "Baloo 2",sans-serif}
+.letters span.x{border-color:var(--bad);color:var(--bad)}
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-top:8px}
+.dots i{height:10px;border-radius:5px;background:var(--line)}
+.dots i.done{background:var(--honeyd)}.dots i.now{background:var(--ink)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}
+.intro{text-align:center;padding:12px 0}
+.intro h2{font-size:clamp(28px,5vw,40px)}
+.intro p{color:var(--mute);margin:8px auto 18px;max-width:46ch}
+.fb .saved{color:var(--mute)}.fb .saved b{color:var(--ink);font-family:"Baloo 2",sans-serif;font-size:22px}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.ans,.tools,.meta,.letters{justify-content:center}.stage>div{width:100%}}
+/* While a test runs: header hidden and everything packed into the top ~280px, so it stays above the iPad keyboard */
+/* iPad landscape with keyboard up leaves ~175px of page: the whole test card fits in ~155px */
+@media(min-width:601px){
+body.testing .top{display:none}
+body.testing main.band{padding-top:4px;padding-bottom:10px}
+body.testing #testCard{margin-top:0;padding:8px 14px;grid-template-columns:78px minmax(0,1fr);gap:14px;align-items:center;border-radius:18px;box-shadow:0 4px 14px rgba(60,40,0,.12)}
+body.testing .hex{width:78px}
+body.testing .meta{font-size:14px;line-height:1.2}
+body.testing .dots{margin-top:5px}body.testing .dots i{height:7px}
+body.testing .ans{margin:6px 0;flex-wrap:nowrap}
+body.testing .ans input{min-height:46px;font-size:24px;padding:2px 12px;flex:1 1 auto}
+body.testing .ans button{min-height:46px}
+body.testing .row2{display:flex;align-items:center;gap:14px}
+body.testing .tools{flex:none;flex-wrap:nowrap}
+body.testing .fb{flex:1 1 auto;min-height:44px;margin:0;font-size:16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow:hidden;white-space:nowrap}
+body.testing .fb .big{font-size:21px}
+body.testing .fb .saved b{font-size:20px}
+body.testing .fb .lbl{display:none}
+body.testing .letters{margin-top:0;flex-wrap:nowrap;gap:0}
+body.testing .letters span{min-width:0;height:auto;border:0;background:none;border-radius:0;font-size:24px;letter-spacing:.04em;color:var(--ink)}
+body.testing .letters span.x{color:var(--bad);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+}
+@media(min-width:601px) and (max-width:1000px){body.testing .row2{flex-wrap:wrap;gap:6px}}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>PSIA spelling practice, grades 2–3</h1>
+  <p>Each set is a 20-word mini test drawn at random from all 600 words on the 2026–2027 list. Press the honeycomb to hear the word, type it, and press Enter.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="card" id="introCard">
+  <div class="intro">
+    <h2 id="introTitle">Ready for set 1?</h2>
+    <p id="introText">20 words, one at a time. You'll see your score when all 20 are done.</p>
+    <button class="pri" id="begin" type="button" style="font-size:20px;padding:10px 28px">Start the test</button>
+  </div>
+</section>
+
+<section class="card stage" id="testCard" aria-label="Test" hidden>
+  <button class="hex" id="play" aria-label="Say the word">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <div>
+    <div class="meta"><span id="setNo"></span><span id="pos"></span><span class="hint" id="hint"></span></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <form class="ans" id="form" autocomplete="off">
+      <input id="answer" aria-label="Your spelling" placeholder="type the word…" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="go">
+      <button class="pri" id="check" type="submit">Enter</button>
+    </form>
+    <div class="row2">
+      <div class="tools">
+        <button id="again" type="button">Repeat</button>
+        <button id="slow" type="button">Say it slowly</button>
+        <button id="sent" type="button">Use in a sentence</button>
+        <button id="skip" type="button">Skip</button>
+      </div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,36px);align-items:center}
+.ring{width:clamp(130px,22vw,170px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;background:conic-gradient(var(--honeyd) calc(var(--p)*1%),var(--line) 0)}
+.ring div{width:78%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.ring b{font:800 clamp(34px,6vw,46px)/1 "Baloo 2",sans-serif}
+.ring small{color:var(--mute);font-weight:700}
+.score h2{font-size:clamp(28px,5vw,40px)}
+.score p{margin:6px 0 14px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:16px}
+th{text-align:left;color:var(--mute);font-size:14px;font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{color:var(--mute);width:2.5em;text-align:right}
+td.w{font:800 19px "Baloo 2",sans-serif}
+td.y.bad{text-decoration:line-through;text-decoration-thickness:2px}
+td.r{width:3em;text-align:center;font-weight:800;font-size:20px}
+.say{min-height:36px;min-width:36px;padding:4px 8px;border-radius:10px;vertical-align:middle;margin-left:6px}
+.say svg{width:18px;height:18px;display:block}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.btns{justify-content:center}table{font-size:14px}td{padding:6px 4px}td.n{display:none}}
+</style>
+<section class="card" id="scoreCard" hidden>
+  <div class="score">
+    <div class="ring" id="ring" style="--p:0"><div><b id="scoreNum">0</b><small>out of 20</small></div></div>
+    <div>
+      <h2 id="scoreMsg"></h2>
+      <p id="scoreSub"></p>
+      <div class="btns">
+        <button class="pri" id="nextSet" type="button">Next set →</button>
+        <button id="redo" type="button">Redo the missed words</button>
+      </div>
+    </div>
+  </div>
+  <table><thead><tr><th class="n">#</th><th>Word</th><th>Your answer</th><th class="r"></th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</div></main>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.panel h2{font-size:24px;margin-bottom:6px}
+.note{color:var(--mute);font-size:14px;margin:0 0 10px}
+label{font-weight:700;font-size:15px;display:block;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--honeyd)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px}
+.chk input{width:20px;height:20px;accent-color:var(--honeyd);flex:none}
+.hist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.hist li{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.hist .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.hist .bar i{display:block;height:100%;background:var(--honeyd)}
+.hist span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.cov{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}
+.cov i{display:block;height:100%;background:var(--honeyd)}
+</style>
+<section class="band" style="padding-top:8px"><div class="wrap grid">
+  <div class="panel">
+    <h2>Your sets</h2>
+    <p class="note" id="covText"></p>
+    <div class="cov"><i id="cov"></i></div>
+    <ul class="hist" id="hist"></ul>
+    <div class="row" style="margin-top:12px"><button type="button" id="resetAll">Reset progress</button></div>
+    <p class="note" style="margin:14px 0 0">Progress is saved only on this device. <a href="help.html" style="color:var(--honeyd);font-weight:700">How to set up the app</a></p>
+  </div>
+  <div class="panel">
+    <h2>Settings</h2>
+    <label>Voice</label>
+    <p class="note" id="voice" style="margin:2px 0 0">Checking for recorded audio…</p>
+    <label for="rate">Speed <span id="rateV"></span></label>
+    <input type="range" id="rate" min="0.7" max="1.3" step="0.05" value="1">
+    <p class="note" style="margin:4px 0 0">"Say it slowly" plays a slower recording of the word.</p>
+    <label>Offline use</label>
+    <p class="note" id="offText" style="margin:2px 0 6px">Save every recording on this device so the app works without internet (about 20 MB).</p>
+    <button type="button" id="offBtn">Save audio for offline use</button>
+    <label class="chk"><input type="checkbox" id="auto" checked> Say the next word automatically</label>
+    <label class="chk"><input type="checkbox" id="instant"> Show right or wrong after each word (practice mode)</label>
+    <label class="chk"><input type="checkbox" id="spell" checked> In practice mode, spell it out loud after a miss</label>
+  </div>
+</div></section>
+
+<script>
+{
+const RAW=["ability", "aboveground", "absolute", "absorb", "adapt", "address", "adobe", "adventure", "affectionate", "against", "agitate", "airplane", "album", "alligator", "allspice", "allusion", "almost", "aloha", "alternate", "amber", "ancestor", "annoy", "appear", "appetite", "appoint", "arrive", "article", "aspirin", "assign", "astonish", "atmosphere", "auction", "autograph", "average", "babble", "backpack", "bait", "balance", "ballad", "bark", "barrel", "bashful", "beefy", "beeper", "beige", "betray", "billion", "biology", "bison", "blame", "blazing", "blemish", "blender", "blockage", "blush", "boring", "bossy", "bracelet", "bravery", "bristle", "broaden", "bronco", "brother", "budget", "built-in", "business", "cabinet", "calm", "capsule", "capture", "careful", "carrier", "category", "cater (provide food)", "catwalk", "ceiling", "celebrate", "central", "century", "chapel", "choice", "chrome", "circuit", "citrus", "climate", "clumsy", "comical", "commotion", "computer", "conceal", "concept", "continue", "contrary", "copy", "country", "cranberry", "create", "creepy", "crowd", "curious", "curve", "custard", "dandruff", "deaden", "decency", "decimal", "decorate", "defeat", "denim", "density", "dependable", "describe", "design", "detour", "develop", "diamond", "dignity", "dinner", "dinosaur", "direction", "dishonest", "dissolve", "donate", "doodle", "dose", "dragonfly", "dream", "drench", "dribble", "drover", "duet", "dusk", "earmuff", "earthly", "easiest", "eclipse", "economy", "edible", "eggplant", "elective", "eliminate", "elsewhere", "elude", "embrace", "enable", "enchilada", "endless", "English", "enough", "entirely", "error", "escape", "European", "eventful", "ever", "exercise", "expensive", "eyedropper", "eyelash", "faithful", "falsehood", "famous", "fanciness", "fatal", "fault", "fearless", "feast", "feeble", "fidget", "fifth", "fizzling", "flatten", "flaunt", "flutist", "foliage", "foolproof", "footprint", "forestry", "fortune", "fountain", "fowl", "fragrant", "framed", "frequent (adj.)", "frightful", "fruitcake", "frustrate", "funnel", "furniture", "fussy", "future", "galley", "garage", "garlic", "garment", "gatekeeper", "generous", "gentle", "gentry", "germfree", "gibberish", "gigantic", "ginger", "glassblower", "glimmer", "glossy", "goalpost", "goatherd", "goose", "grader", "grapple", "gratefully", "gravel", "gravity", "griddle", "grieve", "groovy", "guardrail", "guilt", "gummy", "hallway", "hamper", "hamster", "handcuff", "hare (rabbit)", "harmony", "harp", "hasty", "hawk", "headstrong", "heavenly", "height", "heritage", "hickory", "highway", "history", "hive", "hobby", "homicide", "honesty", "hotel", "hound", "housemaid", "hunch", "hunting", "hurdle", "hurried", "hypnotic", "iceberg", "image", "impair", "import", "impress", "inch", "increase", "indeed", "index", "infection", "inform", "inject", "injure", "inkling", "input", "inscribe", "instead", "instruct", "interest", "interpret", "introduce", "invite", "inward", "Irish", "item", "ivory", "jabbed", "jackboot", "janitor", "jay (bird)", "jazzy", "jeer", "journal", "jumpsuit", "kennel", "keypad", "keystroke", "kindly", "knapsack", "knitwear", "knob", "kook", "lace", "lantern", "lapdog", "larva", "laundry", "lavatory", "lavender", "laziness", "leaflet", "leakage", "ledge", "length", "lens", "leotard", "leverage", "lifesaver", "light-footed", "likely", "limited", "linger", "liquid", "liven", "lobby", "lonesome", "longhorn", "loyal", "luggage", "luminous", "lumpish", "machine", "maddening", "magnet", "magnify", "majesty", "manifest", "manual", "marmalade", "massive", "mature", "measure", "meddle", "medical", "medley", "mentality", "mercy", "mermaid", "metric", "migration", "mineral", "minus", "mission", "misspell", "misuse", "modern", "modest", "muffler", "multiply", "municipal", "mushroom", "mystify", "myth", "nap", "national", "nature", "navigate", "neat", "necessary", "needless", "nephew", "neutral", "nibble", "nickname", "ninth", "noel", "nonbiting", "nonstick", "normally", "northward", "nosy, nosey", "notation", "notepad", "nourish", "novice", "nudging", "numb", "nursemaid", "nutmeg", "nuzzle", "obedient", "oboe", "obsess", "obstruct", "October", "oddity", "offend", "oiliest", "ointment", "okra", "onion", "onlooker", "onstage", "oozy", "opera", "operation", "opt", "oral", "orangeade", "order", "organized", "ornament", "otherwise", "ouch", "ourselves", "outdated", "outerwear", "outward", "overture", "owlish", "ozone", "pageant", "palace", "pantry", "parallel", "parasite", "parchment", "partake", "partnership", "passport", "pastry", "peach", "pedigree", "perfume", "perhaps", "perplex", "petrify", "pheasant", "photocopy", "phrase", "pitiful", "pledge", "portrait", "position", "positive", "postage", "prairie", "precious", "priest", "primary", "primitive", "project", "prowl", "prune", "purebred", "quantity", "quarter", "queasy, queazy", "queen", "quench", "quibbling", "quid", "quill", "quite", "quiz", "quota", "radiant", "radio", "ragweed", "rainbow", "raspberry", "razor", "readable", "reckless", "recollect", "recycle", "regional", "register", "regularly", "religion", "remarkable", "remedy", "reminder", "rescue", "resident", "respond", "retired", "retrieve", "revenge", "reward", "rookie", "rotate", "rotten", "rouge", "ruddy", "rush", "ruthless", "salmon", "sane (mentally sound)", "sawdust", "seamstress", "security", "sentence", "service", "shirttail", "shortening", "sincere", "skeleton", "sketch", "snobbish", "snoopy", "snorkel", "soothing", "sourdough", "spinach", "sponge", "sponsor", "stardom", "strawberry", "struggle", "suddenly", "suggest", "superb", "surprising (adj.)", "swoop", "symbol", "system", "tantrum", "tattered", "technical", "temperature", "tempting", "terrace", "textbook", "themselves", "thermos", "thrifty", "thriller", "throat", "tickling", "toaster", "tornado", "toughen", "trampoline", "transmit", "tremor", "triumph", "trivial", "trouble", "tundra", "twiddle", "twig", "twirl", "twister", "ultraviolet", "umbrella", "umpire", "umpteen", "unchain", "underneath", "uneasy", "unfasten", "unison", "unlawful", "unpack", "unreal", "unscramble", "unusual", "upturn", "urgent", "useless", "usher", "utterly", "vacation", "valentine", "valley", "vanilla", "vapor", "various", "veggie", "vehicle", "velvet", "verb", "vibrant", "view", "villain", "violence", "visor, vizor", "vocal", "voltage", "vulture", "waist", "wallet", "warthog", "wasp (insect)", "watermelon", "westerly", "windshield", "wisdom", "withdrawal", "wreckage", "wrongful", "wry (ironic)", "xerography", "xylem", "yearly", "yonder", "youngster", "yourself", "youth", "zippy", "zookeeper"];
+const SENT=["She has the ability to run very fast.", "The aboveground pool was easy to set up.", "This is my absolute best drawing.", "A sponge can absorb a lot of water.", "Animals adapt to cold weather by growing thick fur.", "Please write your address on the envelope.", "The old house was built from adobe bricks.", "Our camping trip was a real adventure.", "The puppy is very affectionate and loves hugs.", "He leaned his bike against the fence.", "If you agitate the bees, they might sting.", "The airplane flew high above the clouds.", "We put our vacation photos in an album.", "An alligator rested on the muddy riverbank.", "Grandma adds allspice to her pumpkin pie.", "The story made an allusion to a famous fairy tale.", "We are almost home.", "People in Hawaii say aloha to welcome visitors.", "We alternate turns on the swing.", "The necklace had a bright amber stone.", "My great-grandfather is an ancestor who came from Italy.", "Loud noises can annoy the cat.", "Stars appear in the sky at night.", "Running outside gave me a big appetite.", "The coach will appoint a team captain.", "The guests will arrive at noon.", "I read an article about sharks.", "Grandpa took an aspirin for his headache.", "The teacher will assign us a partner.", "The magic trick will astonish the crowd.", "Earth's atmosphere has the air we breathe.", "They sold the old piano at an auction.", "I asked the baseball player for his autograph.", "The average height in our class is four feet.", "The baby likes to babble and coo.", "I keep my books in my backpack.", "We put bait on the hook to catch a fish.", "You need good balance to ride a bike.", "The singer sang a slow, sad ballad.", "The dog will bark at the mail carrier.", "Apples were stored in a wooden barrel.", "The bashful boy hid behind his mom.", "The beefy football player carried the heavy box.", "The doctor's beeper went off during dinner.", "The walls were painted a soft beige.", "A true friend will never betray your trust.", "There are more than a billion stars in our galaxy.", "In biology we learn about living things.", "A bison is a large, shaggy animal.", "Don't blame your brother for your mistake.", "The blazing sun made the sand hot.", "The apple had one small blemish on its skin.", "We made a smoothie in the blender.", "A blockage in the pipe stopped the water.", "Her cheeks began to blush when she got the award.", "The movie was so boring that I fell asleep.", "My bossy sister always tells me what to do.", "She wore a shiny bracelet on her wrist.", "The firefighter was honored for her bravery.", "The brush had a stiff bristle that poked my hand.", "Reading can broaden what you know about the world.", "The cowboy rode a wild bronco.", "My brother is two years older than me.", "We made a budget for our trip.", "The room has a built-in bookshelf.", "My aunt runs a small business.", "The plates are in the kitchen cabinet.", "The lake was calm and still.", "The astronauts rode in a space capsule.", "We tried to capture the frog in a jar.", "Be careful when you carry the glass.", "The mail carrier brought us a package.", "Pick a category for the game.", "They will cater the party, so they provide food for everyone.", "The models walked down the catwalk.", "A spider hung from the ceiling.", "We will celebrate Grandpa's birthday on Sunday.", "The library is in the central part of town.", "A century is one hundred years.", "The wedding was held in a small chapel.", "You have a choice of apple or orange.", "The bike had shiny chrome handlebars.", "The light turns on when the circuit is complete.", "Lemons and oranges are citrus fruits.", "The desert has a hot, dry climate.", "The clumsy puppy tripped over its own paws.", "The clown wore a comical hat.", "The loud commotion woke the baby.", "I typed my story on the computer.", "The squirrel tried to conceal its nuts.", "The idea of sharing is an easy concept to learn.", "We will continue the game after lunch.", "Contrary to what I thought, the test was easy.", "Please copy the words from the board.", "Canada is a large country.", "We had cranberry sauce with dinner.", "Let's create a card for Mom.", "The old house looked creepy at night.", "A big crowd came to watch the parade.", "The curious kitten sniffed the box.", "Slow down at the curve in the road.", "For dessert we ate vanilla custard.", "Special shampoo can help with dandruff.", "The thick walls deaden the noise from outside.", "Saying thank you is a matter of common decency.", "A decimal point goes between the dollars and cents.", "Let's decorate the tree with lights.", "Our team hopes to defeat the champions.", "My favorite jeans are made of denim.", "A rock has a higher density than a feather.", "Our dog is dependable and always comes when called.", "Can you describe what the monster looked like?", "She will design a new logo for the club.", "We took a detour because the road was closed.", "Tadpoles develop into frogs.", "The ring had a sparkling diamond.", "He kept his dignity even when he lost.", "We eat dinner at six o'clock.", "The museum has a huge dinosaur skeleton.", "Which direction is north?", "It is dishonest to cheat on a test.", "Sugar will dissolve in warm water.", "We will donate our old toys.", "I like to doodle in my notebook.", "The nurse gave the right dose of medicine.", "A dragonfly zipped over the pond.", "I had a dream that I could fly.", "The rain will drench anyone without an umbrella.", "Watch me dribble the basketball.", "The drover moved the cattle down the road.", "The two friends sang a duet.", "The streetlights come on at dusk.", "I lost one earmuff in the snow.", "Gold is an earthly treasure.", "This is the easiest puzzle in the box.", "During the eclipse, the moon blocked the sun.", "A strong economy means many people have jobs.", "These flowers are edible, so you can eat them.", "We grilled slices of eggplant.", "Art is an elective class at my school.", "We need to eliminate the mess in the garage.", "Let's look elsewhere for the missing sock.", "The fox tried to elude the hunters.", "Grandma gave me a warm embrace.", "Glasses enable me to see clearly.", "I ordered a cheese enchilada.", "The ocean seemed endless.", "English is the language we speak at home.", "Do we have enough chairs for everyone?", "I am entirely finished with my homework.", "I found an error in my math problem.", "The hamster tried to escape from its cage.", "My uncle took a European vacation to France.", "It was an eventful day full of surprises.", "Have you ever seen a rainbow?", "Exercise helps keep your body strong.", "That expensive watch costs a lot of money.", "Use the eyedropper to add one drop at a time.", "An eyelash fell onto my cheek.", "My dog is a faithful friend.", "Telling a falsehood can get you in trouble.", "The famous singer waved to her fans.", "The fanciness of the ballroom amazed us.", "Smoking can cause fatal diseases.", "It's not your fault that it rained.", "The fearless firefighter ran into the building.", "We had a huge feast on Thanksgiving.", "The baby bird was too feeble to fly.", "Try not to fidget during the movie.", "I came in fifth place in the race.", "The fizzling soda bubbled in my glass.", "Use a rolling pin to flatten the dough.", "Don't flaunt your new toy in front of others.", "The flutist played a lovely song.", "The fall foliage was red and gold.", "This foolproof recipe always works.", "We saw a bear footprint in the mud.", "She studied forestry to learn how to care for trees.", "He made a fortune selling lemonade.", "We tossed pennies into the fountain.", "Chickens and ducks are kinds of fowl.", "The fragrant roses smelled sweet.", "We framed my drawing and hung it up.", "The bus makes frequent stops along the way.", "The storm made a frightful noise.", "Grandma bakes a fruitcake every December.", "Losing my keys can frustrate me.", "Use a funnel to pour the juice into the bottle.", "We bought new furniture for the living room.", "The fussy baby would not stop crying.", "In the future, I want to be a vet.", "The cook made breakfast in the ship's galley.", "Dad parked the car in the garage.", "The pasta sauce had lots of garlic.", "Hang your garment on a hanger.", "The gatekeeper opened the gate for us.", "It was generous of you to share your snack.", "Be gentle when you hold the kitten.", "In old England, the gentry owned large houses and land.", "The doctor's tools must be germfree.", "The baby's talk sounded like gibberish.", "The gigantic whale swam past our boat.", "Mom adds ginger to her cookies.", "The glassblower shaped a beautiful vase.", "I saw a glimmer of light under the door.", "The magazine had glossy pages.", "The ball hit the goalpost.", "The goatherd led his goats up the hill.", "A goose honked at us in the park.", "The teacher used a grader to help score the tests.", "The wrestlers grapple on the mat.", "She gratefully accepted the gift.", "The driveway is covered with gravel.", "Gravity pulls things toward the ground.", "Dad made pancakes on the griddle.", "It is normal to grieve when a pet dies.", "Dad thinks his old dance moves are groovy.", "The car bumped the guardrail.", "He felt guilt after breaking the vase.", "The gummy candy stuck to my teeth.", "Please walk quietly in the hallway.", "Put your dirty clothes in the hamper.", "My hamster runs on its wheel all night.", "The police officer used a handcuff on the robber.", "The hare is a rabbit that runs very fast.", "The choir sang in perfect harmony.", "She plucked the strings of the harp.", "Don't make a hasty choice; think it over.", "A hawk circled high above the field.", "The headstrong boy would not listen to anyone.", "The cake smelled heavenly.", "What is the height of that tree?", "Learning about our heritage helps us know our family history.", "We roasted marshmallows over a hickory fire.", "We drove on the highway to the beach.", "I love learning about history.", "Bees live in a hive.", "My favorite hobby is painting.", "The detective solved the homicide case.", "Honesty is the best policy.", "We stayed at a hotel by the beach.", "The hound sniffed the trail.", "The housemaid cleaned the big mansion.", "I have a hunch that it will snow tomorrow.", "The lion was hunting for food.", "The runner jumped over the hurdle.", "We hurried to catch the bus.", "The swinging watch had a hypnotic effect.", "The ship hit an iceberg.", "I saw my image in the mirror.", "Loud music can impair your hearing.", "Some countries import bananas from far away.", "She tried to impress the judges with her dance.", "The worm moved an inch at a time.", "Let's increase the volume so we can hear.", "It was indeed the best day ever.", "Look up the word in the index at the back of the book.", "Wash the cut to prevent an infection.", "Please inform the teacher if you feel sick.", "The nurse will inject the flu shot.", "Wear a helmet so you don't injure your head.", "I had an inkling that something was wrong.", "The teacher asked for our input on the field trip.", "We will inscribe our names on the trophy.", "Let's walk instead of driving.", "The coach will instruct us on how to swing.", "I have an interest in space.", "She will interpret what the speaker says in Spanish.", "Let me introduce you to my friend.", "Did you invite Sam to the party?", "The door swung inward.", "My grandpa is Irish and loves telling stories.", "Check off each item on the list.", "The piano keys were white as ivory.", "He jabbed the balloon with a pin.", "The soldier wore a tall black jackboot.", "The janitor mopped the floor.", "A blue jay sat in the tree.", "The band played a jazzy tune.", "It is unkind to jeer at someone who makes a mistake.", "I write in my journal every night.", "The pilot wore a jumpsuit.", "We left our dog at the kennel.", "Type the code on the keypad.", "One wrong keystroke deleted my work.", "The man kindly held the door open.", "He packed lunch in his knapsack.", "The store sells knitwear like sweaters and scarves.", "Turn the knob to open the door.", "The silly kook wore his socks on his ears.", "I need to lace up my shoes.", "We carried a lantern into the dark cave.", "The little lapdog sat on her lap.", "A caterpillar is the larva of a butterfly.", "I help fold the laundry.", "The lavatory on the airplane is very small.", "The lavender smelled lovely.", "Laziness won't get the chores done.", "The man handed out a leaflet about the fair.", "The leakage from the pipe made a puddle.", "A bird perched on the window ledge.", "Measure the length of the table.", "The camera has a big lens.", "She wore a pink leotard to dance class.", "He used a long stick for leverage to lift the rock.", "The lifeguard threw a lifesaver to the swimmer.", "The light-footed dancer leaped across the stage.", "It is likely to rain today.", "We have a limited number of tickets.", "Let's not linger after the movie ends.", "Water is a liquid.", "Bright colors will liven up the room.", "We waited in the hotel lobby.", "The cowboy felt lonesome on the prairie.", "A longhorn is a kind of cow with long horns.", "My dog is loyal to our family.", "Put your luggage in the trunk.", "The luminous stars glowed in the night sky.", "The lumpish clay looked like a potato.", "The washing machine is very loud.", "The barking dog was maddening.", "The magnet stuck to the fridge.", "A microscope can magnify tiny things.", "The king spoke with great majesty.", "Her joy was manifest in her big smile.", "Read the manual before you build the bike.", "I like marmalade on my toast.", "The massive ship was as long as a football field.", "She is very mature for her age.", "Measure the flour carefully.", "Please don't meddle in other people's business.", "The medical team helped the injured player.", "The band played a medley of holiday songs.", "A winning mentality helps a team succeed.", "The judge showed mercy and let him go.", "The story was about a mermaid who lived in the sea.", "A meter is a metric unit.", "Geese fly south during migration.", "Salt is a mineral.", "Ten minus three is seven.", "The astronauts went on a mission to the moon.", "I always misspell this word.", "Don't misuse the scissors.", "The museum has modern art.", "He was modest about winning the prize.", "The car's muffler makes it quieter.", "Let's multiply three by four.", "The municipal pool is open to everyone in town.", "We found a mushroom in the forest.", "Magic tricks always mystify me.", "The story of the unicorn is a myth.", "The baby takes a nap after lunch.", "The bald eagle is our national bird.", "We took a walk to enjoy nature.", "The captain will navigate the ship.", "Keep your desk neat and clean.", "It is necessary to wear a seatbelt.", "It was needless to worry; everything was fine.", "My nephew is my brother's son.", "Gray is a neutral color.", "The rabbit will nibble on a carrot.", "My nickname is Bubba.", "I am in ninth place in line.", "We sang a noel at the holiday concert.", "Most flies are nonbiting, so they won't hurt you.", "We cooked eggs in a nonstick pan.", "I normally walk to school.", "The birds flew northward in spring.", "Our nosy neighbor peeks over the fence.", "Music notation shows which notes to play.", "I wrote the list on a notepad.", "Good food will nourish your body.", "I'm a novice at chess, so I'm still learning.", "The puppy kept nudging my hand with its nose.", "My fingers were numb from the cold.", "The nursemaid took care of the baby.", "Sprinkle a little nutmeg on the eggnog.", "The kitten likes to nuzzle my neck.", "The obedient dog sat when told.", "The oboe has a soft, reedy sound.", "Don't obsess over small mistakes.", "The fallen tree will obstruct the road.", "Halloween is in October.", "A two-headed snake is an oddity.", "I didn't mean to offend you.", "That was the oiliest pizza I've ever eaten.", "Mom put ointment on my scrape.", "Okra is a green vegetable.", "Chopping an onion made me cry.", "An onlooker cheered for the runners.", "The actors are onstage now.", "The mud was oozy and squished between my toes.", "The singer performed in an opera.", "The doctor did an operation on my knee.", "You can opt to play outside or read.", "The dentist checked my oral health.", "I drank a glass of cold orangeade.", "Put the numbers in order from smallest to largest.", "I keep my room organized.", "We hung a gold ornament on the tree.", "Finish your homework; otherwise, no TV.", "Ouch! I stubbed my toe.", "We cleaned the room ourselves.", "This old phone is outdated.", "Put on your outerwear before going into the snow.", "The windows open outward.", "The orchestra played an overture before the show.", "The owlish man peered over his round glasses.", "The ozone layer protects Earth from the sun.", "She won the crown at the pageant.", "The king lived in a palace.", "The cereal is in the pantry.", "Railroad tracks are parallel lines.", "A flea is a parasite that lives on dogs.", "The old map was drawn on parchment.", "Everyone may partake in the snacks.", "The two stores formed a partnership.", "You need a passport to travel to another country.", "I bought a sweet pastry at the bakery.", "The peach was soft and juicy.", "The show dog has a long pedigree.", "Mom's perfume smells like flowers.", "Perhaps we will go to the park later.", "Hard riddles perplex me.", "Scary movies petrify my little sister.", "A pheasant ran across the field.", "Please photocopy this page for the class.", "\"Thank you\" is a polite phrase.", "The wet kitten gave a pitiful meow.", "We say the pledge every morning.", "The artist painted my portrait.", "What position do you play on the team?", "Try to keep a positive attitude.", "How much postage does this letter need?", "Bison once roamed the prairie.", "This old photo is precious to me.", "The priest led the service.", "Red, yellow, and blue are primary colors.", "Early people used primitive tools made of stone.", "Our science project is about plants.", "The cat likes to prowl at night.", "A prune is a dried plum.", "The purebred puppy has papers.", "What quantity of eggs do we need?", "I found a quarter on the sidewalk.", "Riding in the back seat makes me queasy.", "The queen wore a jeweled crown.", "Cold water will quench your thirst.", "The twins were quibbling over the last cookie.", "The old story said the coat cost one quid.", "The writer dipped her quill in ink.", "The soup is quite hot.", "We have a spelling quiz on Friday.", "Each team has a quota of ten cans to collect.", "The bride had a radiant smile.", "We listened to music on the radio.", "Ragweed makes some people sneeze.", "A rainbow appeared after the rain.", "I love raspberry jam.", "Dad shaves with a razor.", "Your handwriting is very readable.", "Reckless driving is dangerous.", "I can't recollect where I put my shoes.", "We recycle cans and bottles.", "The regional fair has the best rides.", "You must register for soccer camp.", "I regularly brush my teeth.", "People of every religion are welcome here.", "It was a remarkable show.", "A cup of tea is Grandma's remedy for a cold.", "Mom left a reminder note on the fridge.", "The firefighters will rescue the cat.", "My uncle is a resident of Texas.", "Please respond to the invitation.", "My grandpa is retired and plays golf.", "The dog loves to retrieve the ball.", "The villain in the story wanted revenge.", "We got a reward for finding the lost dog.", "The rookie hit a home run in his first game.", "The Earth will rotate once every day.", "The rotten egg smelled terrible.", "The actress put rouge on her cheeks.", "The farmer had a ruddy face from the sun.", "We had to rush to catch the bus.", "The ruthless pirate took all the gold.", "We grilled salmon for dinner.", "It was the sane choice to stay inside during the storm.", "The floor was covered in sawdust.", "The seamstress sewed my costume.", "The bank has a security guard.", "Write a complete sentence.", "The restaurant has great service.", "His shirttail stuck out of his pants.", "Grandma uses shortening in her pie crust.", "She gave a sincere apology.", "The science room has a model skeleton.", "I will sketch a picture of my cat.", "The snobbish girl wouldn't sit with us.", "My snoopy brother read my diary.", "We used a snorkel to see the fish.", "The soothing music helped me sleep.", "We made sandwiches on sourdough bread.", "Popeye eats spinach to get strong.", "Wipe the table with a sponge.", "A local store will sponsor our team.", "The young singer rose to stardom.", "I picked a strawberry from the garden.", "It was a struggle to open the jar.", "Suddenly, the lights went out.", "I suggest we leave early.", "The view from the top was superb.", "The surprising ending made us gasp.", "The owl will swoop down on the mouse.", "A heart is a symbol of love.", "Our solar system has eight planets.", "The toddler threw a tantrum at the store.", "The old flag was tattered and torn.", "The computer had a technical problem.", "The temperature is below freezing.", "The cookies look so tempting.", "We ate lunch on the terrace.", "Open your math textbook to page ten.", "The kids cleaned up the mess themselves.", "I keep hot soup in my thermos.", "My thrifty mom uses coupons.", "The thriller movie was full of suspense.", "My throat hurts when I have a cold.", "The feather was tickling my nose.", "Put the bread in the toaster.", "A tornado can destroy houses.", "Hard practice will toughen your muscles.", "We bounced on the trampoline.", "Radios transmit sound through the air.", "We felt a small tremor during the earthquake.", "Winning the game was a triumph.", "Don't worry about trivial things.", "The puppy got into trouble for chewing shoes.", "The tundra is cold and has no trees.", "I twiddle my thumbs when I'm bored.", "A twig snapped under my foot.", "Watch me twirl in my new dress.", "A twister is another name for a tornado.", "Sunscreen protects you from ultraviolet rays.", "Take an umbrella in case it rains.", "The umpire called the runner out.", "I've told you umpteen times to clean your room.", "Let's unchain the bike and ride.", "The cat hid underneath the bed.", "I felt uneasy in the dark.", "Unfasten your seatbelt when the car stops.", "The class read the poem in unison.", "Stealing is unlawful.", "Let's unpack our suitcases.", "The magic show felt unreal.", "Unscramble the letters to make a word.", "It is unusual to see snow in May.", "There was an upturn in sales this month.", "The message was urgent.", "A broken pencil is useless.", "The usher showed us to our seats.", "I was utterly amazed by the fireworks.", "We went to the beach on vacation.", "I made a valentine for my mom.", "The river runs through the valley.", "I love vanilla ice cream.", "Water vapor rises from the pot.", "We tried various flavors of jelly beans.", "I had a veggie burger for lunch.", "A car is a vehicle.", "The curtains were made of red velvet.", "\"Run\" is a verb.", "The painting has vibrant colors.", "We enjoyed the view from the mountain.", "The villain in the movie stole the jewels.", "Our school does not allow violence of any kind.", "The visor kept the sun out of my eyes.", "The singer did vocal warm-ups.", "The sign warned of high voltage.", "A vulture circled in the sky.", "The belt fit around her waist.", "I keep my money in a wallet.", "A warthog has tusks and a funny face.", "A wasp is an insect that can sting.", "We ate watermelon at the picnic.", "A westerly wind blew across the lake.", "Bugs splattered on the windshield.", "The old owl was full of wisdom.", "Dad made a withdrawal at the bank.", "Workers cleared the wreckage after the storm.", "The wrongful charge was removed from the bill.", "He gave a wry, ironic smile.", "Xerography is the process used to make photocopies.", "Xylem carries water up a plant's stem.", "We have a yearly family reunion.", "The cabin is just over yonder hill.", "The youngster rode his first bike.", "Be proud of yourself.", "Exercise helps you keep your youth and energy.", "The zippy little car zoomed past.", "The zookeeper fed the giraffes."];
+const N=20;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALL=RAW.map((line,k)=>{const m=line.match(/^(.*?)\s*(?:\((.+)\))?$/);const alts=m[1].split(',').map(s=>s.trim()).filter(Boolean);return{n:k,w:alts[0],alts,h:m[2]||'',s:SENT[k]||''}});
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+let pool=store.get('psia2-pool',null),setNo=store.get('psia2-setno',0),hist=store.get('psia2-hist',[]);
+if(!Array.isArray(pool))pool=shuffle(ALL.map(x=>x.n));
+let queue=[],i=0,answers=[],answered=false,redo=false;
+
+/* sound: recorded clips from audio/ when present, otherwise this device's own voice */
+const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+const synth=window.speechSynthesis;let VOICE=null,REC=null,unlocked=false;
+const AUD=new Audio();AUD.preload='auto';
+const pad=n=>String(n).padStart(3,'0');
+const NOVELTY=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|pipe organ)\b/i;
+const rankV=v=>(/premium|natural|neural/i.test(v.name)?0:/enhanced/i.test(v.name)?1:/google/i.test(v.name)?2:/samantha|ava|zoe|allison|susan/i.test(v.name)?3:5)+(/en[-_]US/i.test(v.lang)?0:.5);
+function loadVoices(){
+  if(!synth)return;const all=synth.getVoices().filter(v=>/^en/i.test(v.lang)&&!NOVELTY.test(v.name));
+  VOICE=all.sort((a,b)=>rankV(a)-rankV(b))[0]||null;showVoice()}
+function showVoice(){
+  $('voice').innerHTML=REC?`<b style="color:var(--ink)">Recorded voice</b>${REC.complete===false?' (a few clips are missing; this device\'s voice fills in)':''}`
+    :`<b style="color:var(--ink)">This device's voice${VOICE?': '+esc(VOICE.name):''}</b>. Recorded audio isn't available, so check that silent mode is off and the volume is up.`;
+  $('offBtn').disabled=!REC||!('serviceWorker' in navigator)}
+function talk(on){$('play').classList.toggle('talk',on)}
+let playId=0;
+function stopSound(){playId++;AUD.onended=AUD.onerror=null;try{AUD.pause()}catch(e){}if(synth&&(synth.speaking||synth.pending))synth.cancel();clearTimeout(window._sbT);talk(false)}
+function speak(text,rate){
+  if(!synth){$('fb').innerHTML='<span class="bad">This browser can\'t play sound. Try Safari, Chrome or Edge.</span>';return}
+  const u=new SpeechSynthesisUtterance(text);window._sbU=u;if(VOICE)u.voice=VOICE;u.lang=VOICE?VOICE.lang:'en-US';
+  u.rate=rate||+$('rate').value;u.onstart=()=>talk(true);u.onend=u.onerror=()=>talk(false);
+  window._sbT=setTimeout(()=>synth.speak(u),synth.speaking||synth.pending?150:0)}
+const CLIPS=new Map();
+function clipURL(p){
+  const u=`audio/${p}.mp3?v=${REC.version}`;
+  if(!CLIPS.has(u)){
+    const pr=fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b));
+    CLIPS.set(u,pr);pr.catch(()=>CLIPS.delete(u));
+    if(CLIPS.size>90){const [k,v]=CLIPS.entries().next().value;CLIPS.delete(k);v.then(x=>setTimeout(()=>URL.revokeObjectURL(x),60000),()=>{})}}
+  return CLIPS.get(u)}
+/* play recorded clips in order; fall back to the device voice reading `text` */
+async function play(paths,text,rate){
+  stopSound();const id=playId;
+  if(!REC){speak(text,rate);return}
+  talk(true);
+  let urls;
+  try{urls=await Promise.all(paths.map(clipURL))}catch(e){if(id===playId){talk(false);speak(text,rate)}return}
+  if(id!==playId)return;
+  let k=0;const r=+$('rate').value;
+  const step=()=>{if(id!==playId)return;if(k>=urls.length){talk(false);return}
+    AUD.src=urls[k++];AUD.defaultPlaybackRate=r;AUD.playbackRate=r;
+    const p=AUD.play();if(p&&p.catch)p.catch(()=>{if(id===playId)talk(false)})};
+  AUD.onended=step;AUD.onerror=()=>{if(id===playId){stopSound();speak(text,rate)}};
+  step()}
+const prefetch=it=>{if(REC&&it)['w/','s/'].forEach(d=>clipURL(d+pad(it.n+1)).catch(()=>{}))};
+/* iPhone and iPad only let a page play sound after a tap: play a silent clip on the first one */
+function unlock(){if(unlocked)return;unlocked=true;try{AUD.src=SILENT;const p=AUD.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
+const cur=()=>queue[i];
+const hintWords=h=>h==='adj.'?'the adjective':'as in '+h;
+const spoken=it=>it.h?`${it.w}, ${hintWords(it.h)}. ${it.w}.`:it.w;
+const sayCur=slow=>{const c=cur();if(!c)return;play([(slow?'slow/':'w/')+pad(c.n+1)],spoken(c),slow?Math.max(.6,+$('rate').value*.7):undefined);prefetch(c);prefetch(queue[i+1])};
+const isRight=(it,a)=>it.alts.some(x=>x.toLowerCase()===a.trim().toLowerCase());
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+function show(which){['introCard','testCard','scoreCard'].forEach(id=>$(id).hidden=id!==which);document.body.classList.toggle('testing',which==='testCard');if(which==='testCard')window.scrollTo(0,0);else $('answer').blur()}
+function drawSet(){
+  const picked=[];
+  while(picked.length<N){if(!pool.length)pool=shuffle(ALL.map(x=>x.n).filter(n=>!picked.includes(n)));picked.push(pool.pop())}
+  store.set('psia2-pool',pool);return picked.map(n=>ALL[n])}
+function startSet(){setNo++;store.set('psia2-setno',setNo);redo=false;run(drawSet())}
+function run(items){queue=items;i=0;answers=[];answered=false;show('testCard');renderTest();$('fb').textContent='';resetInput();$('answer').focus();sayCur()}
+function resetInput(){$('answer').value='';$('answer').className='';$('check').textContent='Enter'}
+function renderTest(){
+  const c=cur();
+  $('setNo').textContent=redo?`Set ${setNo} · redo`:`Set ${setNo}`;
+  $('pos').textContent=`Word ${Math.min(i+1,queue.length)} of ${queue.length}`;
+  $('hint').innerHTML=c&&c.h?`Meaning: <b>${esc(c.h==='adj.'?'adjective':c.h)}</b>`:'';
+  $('sent').disabled=!c||!c.s;
+  $('dots').style.gridTemplateColumns=`repeat(${queue.length},minmax(0,1fr))`;
+  $('dots').innerHTML=queue.map((_,k)=>{const a=answers[k];const cls=k===i?'now':a?($('instant').checked?(a.ok?'ok':'bad'):'done'):'';return`<i class="${cls}"></i>`}).join('')}
+function lettersHTML(word,att){return '<div class="letters">'+[...word].map((ch,k)=>`<span class="${att!==undefined&&(att[k]||'').toLowerCase()!==ch.toLowerCase()?'x':''}">${esc(ch)}</span>`).join('')+'</div>'}
+function record(a){
+  const c=cur();const ok=a!==''&&isRight(c,a);answers[i]={it:c,a,ok};answered=true;
+  if(!$('instant').checked){const n=i+1;advance();if(i<queue.length)$('fb').innerHTML=a?`<span class="saved">Answer ${n} saved: <b>${esc(a)}</b></span>`:`<span class="saved">Word ${n} skipped.</span>`;return}
+  $('answer').className=ok?'ok':'bad';
+  if(ok){$('fb').innerHTML='<div class="big ok">Correct!</div>';play(['x/correct'],'Correct!')}
+  else{$('fb').innerHTML=`<div class="big bad">${a?'Not quite':'Skipped'}</div><span class="lbl">Correct spelling:</span>${lettersHTML(c.w,a||undefined)}`;
+    if($('spell').checked)play(['x/spelling',...[...c.w].filter(ch=>/[a-z-]/i.test(ch)).map(ch=>'l/'+(ch==='-'?'hyphen':ch.toLowerCase())),'w/'+pad(c.n+1)],`The correct spelling is: ${[...c.w].map(ch=>ch==='-'?'hyphen':ch.toUpperCase()).join(', ')}. ${c.w}.`)}
+  $('check').textContent=i===queue.length-1?'See my score':'Next →';renderTest()}
+function advance(){
+  i++;answered=false;resetInput();$('fb').textContent='';
+  if(i>=queue.length){finish();return}
+  renderTest();$('answer').focus();if($('auto').checked)sayCur()}
+function submit(){
+  if(answered){advance();return}
+  const a=$('answer').value.trim();if(!a){$('answer').focus();return}
+  record(a)}
+function finish(){
+  const right=answers.filter(x=>x.ok).length,tot=answers.length,pct=Math.round(right/tot*100);
+  if(!redo){hist.unshift({set:setNo,right,tot,date:new Date().toLocaleDateString()});hist=hist.slice(0,30);store.set('psia2-hist',hist)}
+  show('scoreCard');
+  $('scoreNum').textContent=right;$('scoreNum').nextElementSibling.textContent=`out of ${tot}`;
+  $('ring').style.setProperty('--p',pct);
+  $('scoreMsg').textContent=pct===100?'Perfect score!':pct>=90?'Excellent spelling!':pct>=75?'Great job!':pct>=50?'Good effort!':'Keep practicing!';
+  const miss=tot-right;
+  $('scoreSub').textContent=(redo?`Redo of set ${setNo}. `:`Set ${setNo}. `)+(miss?`${miss} word${miss>1?'s':''} to review below.`:'Every word spelled correctly.');
+  $('redo').hidden=!miss;$('redo').textContent=`Redo the ${miss} missed word${miss>1?'s':''}`;
+  $('rows').innerHTML=answers.map((x,k)=>`<tr><td class="n">${k+1}</td><td class="w">${esc(x.it.w)}${x.it.alts.length>1?` <small style="font-weight:400">(or ${esc(x.it.alts.slice(1).join(', '))})</small>`:''}<button class="say" type="button" data-k="${k}" aria-label="Hear ${esc(x.it.w)}">${SPK}</button></td><td class="y ${x.ok||!x.a?'':'bad'}">${x.a?esc(x.a):'<span style="color:var(--mute)">skipped</span>'}</td><td class="r ${x.ok?'ok':'bad'}">${x.ok?'✓':'✗'}</td></tr>`).join('');
+  renderHist();
+  if(pct===100)play(['x/perfect'],'Perfect score! Amazing!');else if(redo)play(['x/redo'],'Nice work on the redo!');else play(['score/'+String(right).padStart(2,'0')],`You got ${right} out of ${tot}.`);
+  $('nextSet').focus()}
+function renderHist(){
+  const seen=ALL.length-pool.length;
+  $('covText').textContent=setNo?`${setNo} set${setNo>1?'s':''} started. ${Math.min(seen,ALL.length)} of ${ALL.length} words have come up so far; new sets pick from the rest until all 600 have been used.`:'No sets yet. Sets pick words you haven\'t had yet until all 600 have come up.';
+  $('cov').style.width=Math.min(100,seen/ALL.length*100)+'%';
+  $('hist').innerHTML=hist.map(h=>`<li><span>Set ${h.set}</span><span class="bar"><i style="width:${h.right/h.tot*100}%"></i></span><span>${h.right} / ${h.tot}</span></li>`).join('')}
+function intro(){
+  show('introCard');
+  $('introTitle').textContent=`Ready for set ${setNo+1}?`;
+  $('introText').textContent=setNo?'20 new random words. You\'ll see your score when all 20 are done.':'20 random words from the list, one at a time. You\'ll see your score when all 20 are done.'}
+
+['play','again','slow','sent','skip','check'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(document.activeElement===$('answer'))e.preventDefault()}));
+window.addEventListener('focusin',e=>{if(e.target.id==='answer'&&document.body.classList.contains('testing'))setTimeout(()=>window.scrollTo(0,0),250)});
+$('begin').onclick=startSet;
+$('nextSet').onclick=startSet;
+$('redo').onclick=()=>{const m=answers.filter(x=>!x.ok).map(x=>x.it);redo=true;run(shuffle(m))};
+$('rows').onclick=e=>{const b=e.target.closest('.say');if(b){const x=answers[+b.dataset.k].it;play(['w/'+pad(x.n+1)],spoken(x))}};
+$('form').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('play').onclick=()=>{sayCur();$('answer').focus()};
+$('again').onclick=()=>{sayCur();$('answer').focus()};
+$('slow').onclick=()=>{sayCur(true);$('answer').focus()};
+$('sent').onclick=()=>{const c=cur();if(c&&c.s)play(['s/'+pad(c.n+1)],`${c.w}. ${c.s} ${c.w}.`);$('answer').focus()};
+$('skip').onclick=()=>{if(!answered)record('')};
+$('rate').oninput=e=>{$('rateV').textContent=(+e.target.value).toFixed(2)+'×';store.set('psia2-rate',e.target.value)};
+['auto','instant','spell'].forEach(id=>{const v=store.get('psia2-'+id,null);if(v!==null)$(id).checked=v;$(id).onchange=()=>{store.set('psia2-'+id,$(id).checked);if(!$('testCard').hidden)renderTest()}});
+$('resetAll').onclick=()=>{if($('resetAll').dataset.sure){pool=shuffle(ALL.map(x=>x.n));setNo=0;hist=[];store.set('psia2-pool',pool);store.set('psia2-setno',0);store.set('psia2-hist',[]);$('resetAll').textContent='Reset progress';delete $('resetAll').dataset.sure;renderHist();intro()}else{$('resetAll').dataset.sure=1;$('resetAll').textContent='Tap again to erase all sets'}};
+
+const r=store.get('psia2-rate',null);if(r)$('rate').value=r;$('rateV').textContent=(+$('rate').value).toFixed(2)+'×';
+loadVoices();if(synth)synth.onvoiceschanged=loadVoices;
+renderHist();intro();
+
+/* recorded audio: audio/manifest.json is written by make_audio.py */
+fetch('audio/manifest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{
+  if(!m||!m.version)return;REC=m;showVoice();showOffline();
+  if(window.caches)caches.open('psia-audio').then(c=>c.keys().then(ks=>ks.forEach(q=>{if(!q.url.includes('v='+m.version))c.delete(q)}))).catch(()=>{});
+}).catch(()=>{}).finally(showVoice);
+
+/* offline: the service worker keeps the app and every clip it has fetched */
+if('serviceWorker' in navigator&&location.protocol!=='file:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+const ALLCLIPS=()=>[...ALL.flatMap(it=>['w/','slow/','s/'].map(d=>d+pad(it.n+1))),...'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>'l/'+c),'l/hyphen','x/spelling','x/correct','x/perfect','x/redo',...Array.from({length:21},(_,n)=>'score/'+String(n).padStart(2,'0'))];
+function showOffline(){
+  const v=store.get('psia2-offline',null);
+  if(REC&&v===REC.version){$('offText').textContent='All recordings are saved on this device. The app works without internet.';$('offBtn').textContent='Check saved audio again'}}
+$('offBtn').onclick=async()=>{
+  if(!REC)return;
+  if(!navigator.serviceWorker||!navigator.serviceWorker.controller){$('offText').textContent='Almost ready: close and reopen the app (or reload the page) once, then tap this again.';return}
+  const list=ALLCLIPS();let done=0,bad=0;$('offBtn').disabled=true;
+  const work=async()=>{while(list.length){const p=list.pop();try{const r=await fetch(`audio/${p}.mp3?v=${REC.version}`);if(!r.ok)bad++;await r.arrayBuffer()}catch(e){bad++}done++;if(done%20===0||!list.length)$('offText').textContent=`Saving recordings… ${done} of ${done+list.length}`}};
+  await Promise.all(Array.from({length:6},work));
+  $('offBtn').disabled=false;
+  if(bad>20){$('offText').textContent=`Saved most recordings, but ${bad} couldn't be downloaded. Check the internet connection and tap again.`}
+  else{store.set('psia2-offline',REC.version);showOffline()}};
+}
+</script>
+</body>
+</html>

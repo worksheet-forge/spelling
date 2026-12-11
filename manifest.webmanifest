@@ -1,0 +1,14 @@
+{
+  "name": "PSIA Spelling Practice, Grades 2-3",
+  "short_name": "Spelling",
+  "description": "20-word spelling tests from the PSIA Grades 2-3 list, read aloud.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8e6",
+  "theme_color": "#f6b40e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
