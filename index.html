@@ -220,7 +220,7 @@ const DEF=["The power or skill to do something.", "Above the surface of the grou
 const N=20;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ALL=RAW.map((line,k)=>{const m=line.match(/^(.*?)\s*(?:\((.+)\))?$/);const alts=m[1].split(',').map(s=>s.trim()).filter(Boolean);return{n:k,w:alts[0],alts,h:m[2]||'',s:SENT[k]||''}});
+const ALL=RAW.map((line,k)=>{const m=line.match(/^(.*?)\s*(?:\((.+)\))?$/);const alts=m[1].split(',').map(s=>s.trim()).filter(Boolean);return{n:k,w:alts[0],alts,h:m[2]||'',s:SENT[k]||'',d:DEF[k]||''}});
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 let pool=store.get('psia2-pool',null),setNo=store.get('psia2-setno',0),hist=store.get('psia2-hist',[]);
